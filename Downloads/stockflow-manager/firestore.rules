@@ -1,0 +1,106 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Product Validation ---
+    function isValidProduct(data) {
+      return data.keys().hasAll(['name', 'unitPrice', 'costPrice', 'stockQuantity']) &&
+             data.keys().size() <= 10 &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.unitPrice is number && data.unitPrice >= 0 &&
+             data.costPrice is number && data.costPrice >= 0 &&
+             data.stockQuantity is number &&
+             (!data.keys().hasAny(['minStockLevel']) || data.minStockLevel is number) &&
+             (!data.keys().hasAny(['category']) || data.category is string) &&
+             (!data.keys().hasAny(['updatedAt']) || data.updatedAt == request.time);
+    }
+
+    match /products/{productId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isEmailVerified() && isValidId(productId) && isValidProduct(incoming());
+      allow update: if isEmailVerified() && isValidId(productId) && isValidProduct(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'category', 'unitPrice', 'costPrice', 'stockQuantity', 'minStockLevel', 'updatedAt'])
+      );
+      allow delete: if isEmailVerified();
+    }
+
+    // --- Purchase Validation ---
+    function isValidPurchase(data) {
+      return data.keys().hasAll(['productId', 'quantity', 'cost', 'date']) &&
+             data.productId is string &&
+             data.quantity is number && data.quantity > 0 &&
+             data.cost is number && data.cost >= 0 &&
+             data.date == request.time;
+    }
+
+    match /purchases/{purchaseId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isEmailVerified() && isValidId(purchaseId) && isValidPurchase(incoming());
+      allow update: if isEmailVerified() && isValidId(purchaseId) && isValidPurchase(incoming()) && (
+         incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'cost', 'supplier', 'date'])
+      );
+      allow delete: if isEmailVerified();
+    }
+
+    // --- Sale Validation ---
+    function isValidSale(data) {
+      return data.keys().hasAll(['items', 'totalAmount', 'date']) &&
+             data.items is list && data.items.size() > 0 && data.items.size() <= 50 &&
+             data.totalAmount is number && data.totalAmount >= 0 &&
+             data.date == request.time;
+    }
+
+    match /sales/{saleId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isEmailVerified() && isValidId(saleId) && isValidSale(incoming());
+      allow update: if false; // Sales are immutable records
+      allow delete: if isEmailVerified();
+    }
+
+    // --- Expense Validation ---
+    function isValidExpense(data) {
+      return data.keys().hasAll(['category', 'amount', 'date']) &&
+             data.category is string &&
+             data.amount is number && data.amount > 0 &&
+             data.date == request.time;
+    }
+
+    match /expenses/{expenseId} {
+      allow get: if isSignedIn();
+      allow list: if isSignedIn();
+      allow create: if isEmailVerified() && isValidId(expenseId) && isValidExpense(incoming());
+      allow update: if isEmailVerified() && isValidId(expenseId) && isValidExpense(incoming()) && (
+        incoming().diff(existing()).affectedKeys().hasOnly(['category', 'amount', 'description', 'date'])
+      );
+      allow delete: if isEmailVerified();
+    }
+  }
+}

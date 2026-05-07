@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Represents an item in the inventory.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "category": { "type": "string" },
+        "unitPrice": { "type": "number" },
+        "costPrice": { "type": "number" },
+        "stockQuantity": { "type": "number" },
+        "minStockLevel": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "unitPrice", "costPrice", "stockQuantity"]
+    },
+    "Purchase": {
+      "title": "Purchase",
+      "description": "Represents a stock replenishment record.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string" },
+        "productName": { "type": "string" },
+        "quantity": { "type": "number" },
+        "cost": { "type": "number" },
+        "supplier": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "quantity", "cost", "date"]
+    },
+    "Sale": {
+      "title": "Sale",
+      "description": "Represents a customer transaction.",
+      "type": "object",
+      "properties": {
+        "items": { 
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": { "type": "string" },
+              "quantity": { "type": "number" },
+              "price": { "type": "number" }
+            }
+          }
+        },
+        "totalAmount": { "type": "number" },
+        "paymentMethod": { "type": "string" },
+        "customerName": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "totalAmount", "date"]
+    },
+    "Expense": {
+      "title": "Expense",
+      "description": "Represents a business expense.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string" },
+        "amount": { "type": "number" },
+        "description": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "amount", "date"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Master product list and current stock."
+    },
+    "/purchases/{purchaseId}": {
+      "schema": "Purchase",
+      "description": "History of stock purchases."
+    },
+    "/sales/{saleId}": {
+      "schema": "Sale",
+      "description": "Transaction history."
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Operating expenses tracking."
+    }
+  }
+}

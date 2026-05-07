@@ -1,0 +1,62 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Produit",
+      "description": "Un article en vente dans la boutique avec gestion de stock.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "price": { "type": "number", "description": "Prix de vente en Ariary" },
+        "cost": { "type": "number", "description": "Coût d'achat pour le calcul de marge" },
+        "category": { "type": "string" },
+        "image": { "type": "string" },
+        "stock": { "type": "number", "description": "Quantité en stock" },
+        "sold": { "type": "number", "description": "Quantité totale vendue" },
+        "featured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "price", "stock"]
+    },
+    "Order": {
+      "title": "Commande",
+      "description": "Une commande client traitée.",
+      "type": "object",
+      "properties": {
+        "items": { "type": "array" },
+        "total": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "completed", "cancelled"] },
+        "customerEmail": { "type": "string" },
+        "paymentMethod": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["items", "total", "status", "createdAt"]
+    },
+    "Expense": {
+      "title": "Dépense",
+      "description": "Une dépense opérationnelle quotidienne.",
+      "type": "object",
+      "properties": {
+        "description": { "type": "string" },
+        "amount": { "type": "number" },
+        "category": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["description", "amount", "date"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": "Product",
+      "description": "Collection des produits."
+    },
+    "/orders/{orderId}": {
+      "schema": "Order",
+      "description": "Collection des commandes."
+    },
+    "/expenses/{expenseId}": {
+      "schema": "Expense",
+      "description": "Collection des dépenses."
+    }
+  }
+}

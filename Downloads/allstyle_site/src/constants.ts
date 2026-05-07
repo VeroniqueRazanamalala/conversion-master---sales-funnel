@@ -1,0 +1,55 @@
+import { Product } from './types';
+
+export const PRODUCTS: Product[] = [
+  {
+    id: '1',
+    name: 'Chronographe Minimaliste',
+    description: 'Une pièce intemporelle avec un cadran épuré et un bracelet en cuir premium.',
+    price: 850000,
+    category: 'Accessoires',
+    image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&q=80&w=800',
+    featured: true,
+  },
+  {
+    id: '2',
+    name: 'Sac Cabas Midnight',
+    description: 'Fabriqué à la main en cuir pleine fleur, parfait pour vos essentiels quotidiens.',
+    price: 1250000,
+    category: 'Sacs',
+    image: 'https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&q=80&w=800',
+    featured: true,
+  },
+  {
+    id: '3',
+    name: 'Lunettes Aviateur Solar',
+    description: 'Verres polarisés avec une monture en titane ultra-légère.',
+    price: 450000,
+    category: 'Accessoires',
+    image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&q=80&w=800',
+    featured: true,
+  },
+  {
+    id: '4',
+    name: 'Baskets Urban Walker',
+    description: 'Tige en mesh respirant avec un amorti ultra-réactif.',
+    price: 380000,
+    category: 'Chaussures',
+    image: 'https://images.unsplash.com/photo-1560769629-975ec94e6a86?auto=format&fit=crop&q=80&w=800',
+  },
+  {
+    id: '5',
+    name: 'Foulard en Soie Essence',
+    description: '100% soie de mûrier avec un ourlet roulé à la main.',
+    price: 150000,
+    category: 'Accessoires',
+    image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&q=80&w=800',
+  },
+  {
+    id: '6',
+    name: 'Chemise Oxford Classique',
+    description: 'Coupe ajustée en coton premium avec un col boutonné.',
+    price: 220000,
+    category: 'Vêtements',
+    image: 'https://images.unsplash.com/photo-1596755094514-f87034a3a2e8?auto=format&fit=crop&q=80&w=800',
+  },
+];
